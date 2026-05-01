@@ -1,0 +1,107 @@
+# ============================================================
+#  WhatsApp SaaS — Admin Panel .gitignore
+# ============================================================
+
+# ─── Python / Backend ────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+ENV/
+
+# Base de données locale (SQLite)
+*.db
+*.sqlite
+*.sqlite3
+
+# Variables d'environnement — NE JAMAIS COMMITER
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.local.example
+
+# Logs Python
+*.log
+logs/
+
+# ─── Node.js / Frontend ──────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Next.js
+.next/
+out/
+.swc/
+
+# Build outputs
+frontend/dist/
+frontend/build/
+
+# Cache
+.eslintcache
+.stylelintcache
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# ─── Sécurité — clés et credentials ─────────────────────────
+# Google credentials (NE JAMAIS COMMITER)
+data/google_credentials.json
+data/*.json
+!data/catalog_example.json
+
+# Clés API, tokens, secrets
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# ─── Éditeurs et IDE ─────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── OS ──────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# ─── Tests et coverage ───────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+coverage/
+.nyc_output/
+
+# ─── Docker (pour plus tard) ─────────────────────────────────
+docker-compose.override.yml
