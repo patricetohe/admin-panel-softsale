@@ -5,7 +5,7 @@ import { clsx } from 'clsx'
 import {
   LayoutDashboard, Store, CreditCard, BarChart3, MessageSquare,
   Package, Users, FileText, Settings, LogOut, ShoppingCart,
-  Bell, UserCircle, ChevronRight
+  Bell, UserCircle, ChevronRight, Shield, Coins
 } from 'lucide-react'
 import { authAPI } from '@/lib/api'
 import { useRouter } from 'next/navigation'
@@ -20,10 +20,12 @@ const adminNav: NavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/merchants', label: 'Commerçants', icon: Store },
   { href: '/admin/subscriptions', label: 'Abonnements', icon: CreditCard },
+  { href: '/admin/plans', label: 'Plans tarifaires', icon: Coins },
   { href: '/admin/accounting', label: 'Comptabilité', icon: BarChart3 },
   { href: '/admin/conversations', label: 'Conversations', icon: MessageSquare },
   { href: '/admin/products', label: 'Produits', icon: Package },
   { href: '/admin/users', label: 'Utilisateurs', icon: Users },
+  { href: '/admin/permissions', label: 'Permissions', icon: Shield },
   { href: '/admin/logs', label: 'Logs', icon: FileText },
   { href: '/admin/settings', label: 'Paramètres', icon: Settings },
 ]

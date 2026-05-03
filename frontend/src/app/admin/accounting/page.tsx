@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { adminAPI } from '@/lib/api'
+import { adminAPI, downloadBlob } from '@/lib/api'
 import Sidebar from '@/components/shared/Sidebar'
-import { TrendingUp, DollarSign, CreditCard, BarChart3 } from 'lucide-react'
+import { useToast } from '@/components/shared/Toast'
+import { TrendingUp, DollarSign, CreditCard, Download } from 'lucide-react'
 import Cookies from 'js-cookie'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 
@@ -13,7 +14,19 @@ export default function AccountingPage() {
   const [monthly, setMonthly] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const userName = Cookies.get('user_name') || 'Admin'
+  const toast = useToast()
   const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(Math.round(n))
+
+  const handleExport = async () => {
+    try {
+      const year = new Date().getFullYear()
+      const { data } = await adminAPI.exportAccountingCSV(year)
+      downloadBlob(data, `accounting_${year}.csv`)
+      toast.success('Export téléchargé')
+    } catch (e: any) {
+      toast.error(e.response?.data?.detail || 'Erreur d\'export')
+    }
+  }
 
   useEffect(() => {
     Promise.all([adminAPI.getAccounting(), adminAPI.getMonthlyAccounting()])
@@ -36,8 +49,8 @@ export default function AccountingPage() {
             <h1 className="text-2xl font-semibold text-gray-900">Comptabilité</h1>
             <p className="text-gray-500 text-sm mt-1">Revenus et transactions de la plateforme</p>
           </div>
-          <button className="btn-secondary flex items-center gap-2">
-            <BarChart3 size={15} /> Exporter CSV
+          <button onClick={handleExport} className="btn-secondary flex items-center gap-2">
+            <Download size={15} /> Exporter CSV
           </button>
         </div>
 

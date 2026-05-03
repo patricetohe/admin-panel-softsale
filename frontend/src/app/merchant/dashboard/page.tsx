@@ -4,17 +4,30 @@ import { merchantAPI } from '@/lib/api'
 import Sidebar from '@/components/shared/Sidebar'
 import { ShoppingCart, MessageSquare, Users, TrendingUp, AlertTriangle, Package } from 'lucide-react'
 import Cookies from 'js-cookie'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import {
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart
+} from 'recharts'
 
 export default function MerchantDashboard() {
   const [data, setData] = useState<any>(null)
   const [analytics, setAnalytics] = useState<any>(null)
+  const [series, setSeries] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const userName = Cookies.get('user_name') || 'Commerçant'
 
   useEffect(() => {
-    Promise.all([merchantAPI.getDashboard(), merchantAPI.getAnalytics('month')])
-      .then(([d, a]) => { setData(d.data); setAnalytics(a.data) })
+    Promise.all([
+      merchantAPI.getDashboard(),
+      merchantAPI.getAnalytics('month'),
+      merchantAPI.getTimeseries(30),
+    ])
+      .then(([d, a, t]) => {
+        setData(d.data); setAnalytics(a.data)
+        setSeries((t.data?.series || []).map((s: any) => ({
+          ...s,
+          dateLabel: s.date ? s.date.slice(5) : '',
+        })))
+      })
       .finally(() => setLoading(false))
   }, [])
 
@@ -79,12 +92,31 @@ export default function MerchantDashboard() {
         {/* Graphique + Top produits */}
         <div className="grid grid-cols-2 gap-6">
           <div className="card">
-            <h2 className="text-base font-semibold text-gray-900 mb-4">Revenus ce mois</h2>
-            {analytics ? (
-              <div className="text-center py-8 text-gray-400 text-sm">
-                Graphique disponible avec plus de données
+            <h2 className="text-base font-semibold text-gray-900 mb-4">Revenus 30 derniers jours</h2>
+            {series.some(s => s.revenue > 0) ? (
+              <ResponsiveContainer width="100%" height={220}>
+                <AreaChart data={series}>
+                  <defs>
+                    <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#22c55e" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="dateLabel" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false}
+                    tickFormatter={(v: number) => v >= 1000 ? `${Math.round(v/1000)}k` : `${v}`} />
+                  <Tooltip
+                    formatter={(v: any, name: string) => [`${fmt(v)} ${name === 'revenue' ? 'FCFA' : 'commandes'}`, name === 'revenue' ? 'Revenu' : 'Commandes']}
+                    contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }} />
+                  <Area type="monotone" dataKey="revenue" stroke="#22c55e" strokeWidth={2} fill="url(#revGradient)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="text-center py-12 text-gray-400 text-sm">
+                Pas encore de revenus payés sur les 30 derniers jours
               </div>
-            ) : null}
+            )}
           </div>
 
           <div className="card">

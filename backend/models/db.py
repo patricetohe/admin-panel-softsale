@@ -89,11 +89,15 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=False)
     avatar_url = Column(String, nullable=True)
+    # Staff/employé rattaché à une boutique sans en être l'owner
+    merchant_id = Column(String, ForeignKey("merchants.id"), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
     last_login = Column(DateTime, nullable=True)
 
-    merchant = relationship("Merchant", back_populates="user", uselist=False)
+    merchant = relationship("Merchant", back_populates="user", uselist=False,
+                            foreign_keys="Merchant.user_id")
+    workplace = relationship("Merchant", foreign_keys=[merchant_id])
 
 
 class Merchant(Base):
@@ -118,7 +122,7 @@ class Merchant(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-    user = relationship("User", back_populates="merchant")
+    user = relationship("User", back_populates="merchant", foreign_keys=[user_id])
     products = relationship("Product", back_populates="merchant", cascade="all, delete-orphan")
     customers = relationship("Customer", back_populates="merchant", cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="merchant", cascade="all, delete-orphan")
@@ -261,5 +265,18 @@ class ActivityLog(Base):
     created_at = Column(DateTime, server_default=func.now())
 
 
+def _ensure_columns():
+    """Migration légère : ajoute les colonnes manquantes (SQLite/Postgres)."""
+    from sqlalchemy import text, inspect
+    insp = inspect(engine)
+    if "users" not in insp.get_table_names():
+        return  # create_all va créer la table avec la colonne
+    cols = {c["name"] for c in insp.get_columns("users")}
+    with engine.begin() as conn:
+        if "merchant_id" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN merchant_id VARCHAR"))
+
+
 def create_tables():
     Base.metadata.create_all(bind=engine)
+    _ensure_columns()
